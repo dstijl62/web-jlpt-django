@@ -42,10 +42,15 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "django.contrib.humanize",
+    # Thêm 2 dòng này
+    "rest_framework",
+    "corsheaders",
     "app",
+    "app_english",  # <--- THÊM DÒNG NÀY VÀO
 ]
 
 MIDDLEWARE = [
+    "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -86,6 +91,7 @@ WSGI_APPLICATION = "webbanhang.wsgi.application"
 #     }
 # }
 DATABASES = {
+    # Database cũ (giữ nguyên)
     "default": {
         "ENGINE": "django.db.backends.mysql",
         "NAME": os.getenv("DB_NAME"),
@@ -93,9 +99,17 @@ DATABASES = {
         "PASSWORD": os.getenv("DB_PASSWORD"),
         "HOST": os.getenv("DB_HOST"),
         "PORT": os.getenv("DB_PORT"),
-    }
+    },
+    # Database mới cho Dự án B (Lấy từ .env)
+    "db_ngoaingu": {
+        "ENGINE": "django.db.backends.mysql",
+        "NAME": os.getenv("DB_NAME_NN"),
+        "USER": os.getenv("DB_USER_NN"),
+        "PASSWORD": os.getenv("DB_PASSWORD_NN"),
+        "HOST": os.getenv("DB_HOST_NN"),
+        "PORT": os.getenv("DB_PORT_NN"),
+    },
 }
-
 
 # Password validation
 # https://docs.djangoproject.com/en/4.2/ref/settings/#auth-password-validators
@@ -135,14 +149,43 @@ STATIC_URL = "/static/"
 
 # STATICFILES_DIRS = [os.path.join(BASE_DIR.parent, "app/static")]
 
-MEDIA_URL = "/imgProducts/"
+MEDIA_URL = "/media/"
 
-MEDIA_ROOT = os.path.join(
-    BASE_DIR,
-    "app/static/imgProducts",
-)
+MEDIA_ROOT = os.path.join(BASE_DIR, "app", "static")
+
+# Tạo thư mục media ở thư mục gốc dự án (ngang hàng với manage.py)
+MEDIA_ROOT = os.path.join(BASE_DIR, "media")
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+#
+# Cấu hình CORS (Cho phép React gọi API)
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:5173",  # Port mặc định của React Vite
+    "http://127.0.0.1:5173",
+    "http://localhost:3000",
+]
+CORS_ALLOW_CREDENTIALS = True  # Cho phép gửi cookie/session (quan trọng cho đăng nhập)
+
+# Cấu hình Django REST Framework
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.SessionAuthentication",
+    ],
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.AllowAny",
+    ],
+}
+
+# Cấu hình Media (để React load ảnh sản phẩm từ Django)
+import os
+
+CSRF_TRUSTED_ORIGINS = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
+
+DATABASE_ROUTERS = ["webbanhang.routers.EnglishRouter"]

@@ -1,2 +1,19 @@
+# Môi trường ảo
+.venv/
+venv/
+env/
+
+# Biến môi trường (Chứa mật khẩu DB)
 .env
 
+# File rác Python
+__pycache__/
+*.py[cod]
+*.sqlite3
+
+# Thư mục chứa file media (Ảnh, Audio tải lên)
+media/
+
+# File cấu hình của IDE
+.vscode/
+.idea/

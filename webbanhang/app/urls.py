@@ -1,5 +1,6 @@
 from django.contrib import admin
 from django.urls import path
+from app_english import views as english_views
 from . import views
 
 urlpatterns = [
@@ -14,4 +15,30 @@ urlpatterns = [
     path("checkout/", views.checkout, name="checkout"),
     path("update_item/", views.updateItem, name="update_item"),
     path("delete_item/", views.deleteItem, name="delete_item"),
+    # ==========================================
+    # CÁC API MỚI CHO REACTJS (Tiền tố /api/)
+    # ==========================================
+    path("api/products/", views.api_products, name="api_products"),
+    path("api/products/<int:pk>/", views.api_product_detail, name="api_product_detail"),
+    path("api/categories/", views.api_categories, name="api_categories"),
+    path("api/search/", views.api_search, name="api_search"),
+    path("api/cart/", views.api_cart, name="api_cart"),
+    path("api/cart/update/", views.api_update_item, name="api_update_item"),
+    path("api/cart/delete/", views.api_delete_item, name="api_delete_item"),
+    path("api/auth/login/", views.api_login, name="api_login"),
+    path("api/auth/logout/", views.api_logout, name="api_logout"),
+    path("api/auth/register/", views.api_register, name="api_register"),
+    path("api/auth/user/", views.api_current_user, name="api_current_user"),
+    # Thêm 2 đường dẫn API mới cho Library
+    path("api/materials/", english_views.api_materials, name="api_materials"),
+    path("api/listening/", english_views.api_listening_tests, name="api_listening"),
+    path("api/vocab/", english_views.api_vocab_tests, name="api_vocab_tests"),
+    path("api/grammar/", english_views.api_grammar_tests, name="api_grammar_tests"),
+    path("api/reading/", english_views.api_reading_tests, name="api_reading_tests"),
+    #
+    path(
+        "api/material-categories/",
+        english_views.api_material_categories,
+        name="api_material_categories",
+    ),
 ]
