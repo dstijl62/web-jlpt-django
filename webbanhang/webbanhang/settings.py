@@ -189,3 +189,16 @@ CSRF_TRUSTED_ORIGINS = [
 ]
 
 DATABASE_ROUTERS = ["webbanhang.routers.EnglishRouter"]
+
+
+REST_FRAMEWORK = {
+    # ... các cấu hình cũ ...
+    "DEFAULT_THROTTLE_CLASSES": [
+        "rest_framework.throttling.AnonRateThrottle",  # Giới hạn cho khách vãng lai
+        "rest_framework.throttling.UserRateThrottle",  # Giới hạn cho user đã đăng nhập
+    ],
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": "10/minute",  # Khách chỉ được gọi API 10 lần/phút
+        "user": "30/minute",  # User đăng nhập được gọi 30 lần/phút
+    },
+}

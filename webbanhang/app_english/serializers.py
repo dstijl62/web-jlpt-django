@@ -14,6 +14,9 @@ from .models import (
     ListeningTest,
     ListeningMondai,
     ListeningQuestion,
+    TranslationEntry,
+    FlashcardList,
+    FlashcardItem,
 )
 
 
@@ -178,3 +181,43 @@ class ListeningTestSerializer(serializers.ModelSerializer):
     class Meta:
         model = ListeningTest
         fields = ["id", "title", "mondais"]
+
+
+# ================== TRANSLATION (LUYỆN DỊCH) ==================
+
+
+class TranslationEntrySerializer(serializers.ModelSerializer):
+    user_name = serializers.CharField(source="user.username", read_only=True)
+
+    class Meta:
+        model = TranslationEntry
+        fields = [
+            "id",
+            "user_name",
+            "direction",
+            "source_text",
+            "user_translation",
+            "correct_answer",
+            "created_at",
+        ]
+        # Không cho phép user gửi id, nhưng các trường còn lại đều nhận được
+        read_only_fields = ["id", "user_name", "created_at"]
+
+
+# =======================================================
+
+
+class FlashcardItemSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = FlashcardItem
+        fields = "__all__"
+
+
+class FlashcardListSerializer(serializers.ModelSerializer):
+    items = FlashcardItemSerializer(many=True, read_only=True)
+    user_name = serializers.CharField(source="user.username", read_only=True)
+    ImageURL = serializers.CharField(read_only=True)  # <-- Thêm dòng này
+
+    class Meta:
+        model = FlashcardList
+        fields = ["id", "title", "user_name", "created_at", "items", "ImageURL"]

@@ -35,6 +35,44 @@ urlpatterns = [
     path("api/vocab/", english_views.api_vocab_tests, name="api_vocab_tests"),
     path("api/grammar/", english_views.api_grammar_tests, name="api_grammar_tests"),
     path("api/reading/", english_views.api_reading_tests, name="api_reading_tests"),
+    path(
+        "api/translations/",
+        english_views.api_translations_list,
+        name="api_translations_list",
+    ),
+    path(
+        "api/translations/create/",
+        english_views.api_translations_create,
+        name="api_translations_create",
+    ),
+    path(
+        "api/flashcards/", english_views.api_flashcard_lists, name="api_flashcard_lists"
+    ),
+    path(
+        "api/flashcards/create/",
+        english_views.api_flashcard_create,
+        name="api_flashcard_create",
+    ),
+    path(
+        "api/flashcards/delete/<int:list_id>/",
+        english_views.api_flashcard_delete,
+        name="api_flashcard_delete",
+    ),
+    path(
+        "api/flashcards/update/<int:list_id>/",
+        english_views.api_flashcard_update,
+        name="api_flashcard_update",
+    ),
+    path(
+        "api/flashcards/item/delete/<int:item_id>/",
+        english_views.api_flashcard_item_delete,
+        name="api_flashcard_item_delete",
+    ),
+    path(
+        "api/flashcards/<int:list_id>/",
+        english_views.api_flashcard_detail,
+        name="api_flashcard_detail",
+    ),
     #
     path(
         "api/material-categories/",

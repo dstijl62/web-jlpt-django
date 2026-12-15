@@ -345,3 +345,118 @@ class ListeningQuestion(models.Model):
     class Meta:
         ordering = ["order"]
         verbose_name_plural = "4. Listening questions"
+
+
+# ================== TRANSLATION (LUYỆN DỊCH) ==================
+
+
+class TranslationEntry(models.Model):
+    # Lưu thông tin người dùng (sử dụng CustomUser của Django)
+    user = models.ForeignKey(
+        "auth.User",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        verbose_name="Người tạo",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    # Hướng dịch (V->J hoặc J->V)
+    DIRECTION_CHOICES = [
+        ("VJ", "Việt sang Nhật"),
+        ("JV", "Nhật sang Việt"),
+    ]
+    direction = models.CharField(
+        max_length=2, choices=DIRECTION_CHOICES, default="VJ", verbose_name="Hướng dịch"
+    )
+
+    # Nội dung
+    source_text = models.TextField(verbose_name="Câu đề bài (Nguồn)")
+    user_translation = models.TextField(
+        blank=True, null=True, verbose_name="Bản dịch của bạn"
+    )  # Ban đầu có thể để trống
+    correct_answer = models.TextField(verbose_name="Đáp án chuẩn")
+
+    def __str__(self):
+        return f"[{self.direction}] {self.source_text[:30]}..."
+
+    class Meta:
+        verbose_name_plural = "Bài dịch (Luyện dịch)"
+        ordering = ["-created_at"]
+
+
+# ====================================================================
+
+
+class Flashcard(models.Model):
+    word = models.CharField(max_length=100, verbose_name="Từ tiếng Nhật (VD: 学校)")
+    reading = models.CharField(
+        max_length=100, blank=True, null=True, verbose_name="Phiên âm (VD: がっこう)"
+    )
+    meaning = models.CharField(
+        max_length=200, verbose_name="Nghĩa tiếng Việt (VD: trường học)"
+    )
+
+    # Phân loại thẻ (VD: N5, Bài 1...)
+    level = models.CharField(max_length=50, default="N5", verbose_name="Cấp độ/Bài")
+
+    def __str__(self):
+        return f"{self.word} - {self.meaning}"
+
+
+# ================== FLASHCARD (THẺ GHI NHỚ) ==================
+# ================== FLASHCARD (THẺ GHI NHỚ) ==================
+
+
+class FlashcardList(models.Model):
+    user = models.ForeignKey(
+        "auth.User",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        verbose_name="Người tạo",
+    )
+    title = models.CharField(max_length=200, verbose_name="Tên bộ thẻ")
+    image = models.ImageField(
+        upload_to="flashcard_covers/",
+        null=True,
+        blank=True,
+        verbose_name="Ảnh đại diện bộ thẻ",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.title
+
+    class Meta:
+        verbose_name_plural = "Bộ thẻ Flashcard"
+        ordering = ["-created_at"]
+
+    @property
+    def ImageURL(self):
+        try:
+            return self.image.url
+        except:
+            return ""
+
+
+class FlashcardItem(models.Model):
+    flashcard_list = models.ForeignKey(
+        FlashcardList,
+        on_delete=models.CASCADE,
+        related_name="items",
+        verbose_name="Thuộc bộ thẻ",
+    )
+    word = models.CharField(max_length=100, verbose_name="Từ tiếng Nhật")
+    reading = models.CharField(
+        max_length=100, blank=True, null=True, verbose_name="Phiên âm"
+    )
+    meaning = models.CharField(max_length=200, verbose_name="Nghĩa tiếng Việt")
+    usage = models.TextField(blank=True, null=True, verbose_name="Cách dùng")
+    example = models.TextField(blank=True, null=True, verbose_name="Ví dụ")
+
+    def __str__(self):
+        return f"{self.word} - {self.meaning}"
+
+    class Meta:
+        verbose_name_plural = "Thẻ trong bộ"

@@ -15,8 +15,11 @@ class EnglishRouter:
         return "default"
 
     def allow_relation(self, obj1, obj2, **hints):
-        # Chỉ cho phép liên kết nếu 2 object cùng nằm trong 1 DB
+        # Cho phép liên kết nếu 2 object cùng nằm trong 1 DB
         if obj1._state.db == obj2._state.db:
+            return True
+        # HOẶC nếu 1 trong 2 object là User (thuộc app auth)
+        if obj1._meta.app_label == "auth" or obj2._meta.app_label == "auth":
             return True
         return False
 
